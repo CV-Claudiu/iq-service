@@ -38,7 +38,9 @@ $sql .= ' ORDER BY ' . $ordine . ', denumire';
 $comanda = $pdo->prepare($sql);
 $comanda->execute($parametri);
 $clienti = $comanda->fetchAll();
- 
+
+<a href="import_clienti.php" class="btn btn-outline-primary mb-3">Import CSV</a>
+
 // Titlul paginii, folosit de antet
 $titlu = 'Clienți';
 ?>
