@@ -54,42 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['actiune'] ?? '') === 'veri
         fclose($f);
     }
 }
-
-// Verificarea fiecărui rând citit (pasul 2)
-$valide = 0;
-if (count($randuri) > 0) {
  
-    $existente = array_map('mb_strtolower', $pdo->query('SELECT denumire FROM clienti')->fetchAll(PDO::FETCH_COLUMN));
-    $vazute    = [];
- 
-    foreach ($randuri as $i => $rand) {
-        $erori = [];
-        if ($rand['denumire'] === '') {
-            $erori[] = 'lipsește denumirea';
-        }
-        if ($rand['oras'] === '') {
-            $erori[] = 'lipsește orașul';
-        }
-        if ($rand['email'] !== '' && !filter_var($rand['email'], FILTER_VALIDATE_EMAIL)) {
-            $erori[] = 'e-mail greșit';
-        }
- 
-        $cheie = mb_strtolower($rand['denumire']);
-        if ($cheie !== '' && in_array($cheie, $existente)) {
-            $erori[] = 'clientul există deja';
-        } elseif ($cheie !== '' && in_array($cheie, $vazute)) {
-            $erori[] = 'apare de două ori în fișier';
-        }
-        $vazute[] = $cheie;
- 
-        $randuri[$i]['erori'] = $erori;
-        if (count($erori) === 0) {
-            $valide++;
-        }
-    }
-}
-
-
 // Titlul paginii, folosit de antet
 $titlu = 'Import clienți';
 ?>
@@ -111,8 +76,8 @@ $titlu = 'Import clienți';
         </div>
     </form>
  
-     <?php if (count($randuri) > 0): ?>
-        <h2 class="h5">Rânduri bune: <?php echo $valide; ?> din <?php echo count($randuri); ?></h2>
+    <?php if (count($randuri) > 0): ?>
+        <h2 class="h5">Ce am citit (<?php echo count($randuri); ?> rânduri)</h2>
         <table class="table table-sm">
             <thead class="table-dark">
                 <tr>
@@ -121,23 +86,20 @@ $titlu = 'Import clienți';
                     <th>Oraș</th>
                     <th>Telefon</th>
                     <th>E-mail</th>
-                    <th>Verificare</th>
                 </tr>
             </thead>
             <tbody>
                 <?php foreach ($randuri as $rand): ?>
-                    <tr class="<?php echo count($rand['erori']) > 0 ? 'table-danger' : ''; ?>">
+                    <tr>
                         <td><?php echo $rand['linia']; ?></td>
                         <td><?php echo htmlspecialchars($rand['denumire']); ?></td>
                         <td><?php echo htmlspecialchars($rand['oras']); ?></td>
                         <td><?php echo htmlspecialchars($rand['telefon']); ?></td>
                         <td><?php echo htmlspecialchars($rand['email']); ?></td>
-                        <td><?php echo count($rand['erori']) === 0 ? '<span class="text-success">bun</span>' : implode(', ', $rand['erori']); ?></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
         </table>
     <?php endif; ?>
-  
  
 <?php require BASE_PATH . '/app/Views/subsol.php'; ?>

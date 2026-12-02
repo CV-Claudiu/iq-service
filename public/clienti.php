@@ -39,7 +39,6 @@ $comanda = $pdo->prepare($sql);
 $comanda->execute($parametri);
 $clienti = $comanda->fetchAll();
 
-<a href="import_clienti.php" class="btn btn-outline-primary mb-3">Import CSV</a>
 
 // Titlul paginii, folosit de antet
 $titlu = 'Clienți';
@@ -62,6 +61,7 @@ $titlu = 'Clienți';
  
     <?php if (areRol(['administrator', 'operator'])): ?>
         <a href="client_adauga.php" class="btn btn-primary mb-3">+ Adaugă client</a>
+        <a href="import_clienti.php" class="btn btn-outline-primary mb-3">Import CSV</a>
     <?php endif; ?>
 
  
