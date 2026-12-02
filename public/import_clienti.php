@@ -55,6 +55,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['actiune'] ?? '') === 'veri
     }
 }
  
+// Pasul 2
+// Verificarea fiecărui rând citit (pasul 2)
+$valide = 0;
+if (count($randuri) > 0) {
+ 
+    $existente = array_map('mb_strtolower', $pdo->query('SELECT denumire FROM clienti')->fetchAll(PDO::FETCH_COLUMN));
+    $vazute    = [];
+ 
+    foreach ($randuri as $i => $rand) {
+        $erori = [];
+        if ($rand['denumire'] === '') {
+            $erori[] = 'lipsește denumirea';
+        }
+        if ($rand['oras'] === '') {
+            $erori[] = 'lipsește orașul';
+        }
+        if ($rand['email'] !== '' && !filter_var($rand['email'], FILTER_VALIDATE_EMAIL)) {
+            $erori[] = 'e-mail greșit';
+        }
+ 
+        $cheie = mb_strtolower($rand['denumire']);
+        if ($cheie !== '' && in_array($cheie, $existente)) {
+            $erori[] = 'clientul există deja';
+        } elseif ($cheie !== '' && in_array($cheie, $vazute)) {
+            $erori[] = 'apare de două ori în fișier';
+        }
+        $vazute[] = $cheie;
+ 
+        $randuri[$i]['erori'] = $erori;
+        if (count($erori) === 0) {
+            $valide++;
+        }
+    }
+}
+
+
 // Titlul paginii, folosit de antet
 $titlu = 'Import clienți';
 ?>
