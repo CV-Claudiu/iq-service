@@ -111,9 +111,10 @@ $titlu = 'Import clienți';
             <button type="submit" name="actiune" value="verifica" class="btn btn-primary">Verifică fișierul</button>
         </div>
     </form>
- 
-    <?php if (count($randuri) > 0): ?>
-        <h2 class="h5">Ce am citit (<?php echo count($randuri); ?> rânduri)</h2>
+    
+    // Pasul.2.2
+     <?php if (count($randuri) > 0): ?>
+        <h2 class="h5">Rânduri bune: <?php echo $valide; ?> din <?php echo count($randuri); ?></h2>
         <table class="table table-sm">
             <thead class="table-dark">
                 <tr>
@@ -122,20 +123,23 @@ $titlu = 'Import clienți';
                     <th>Oraș</th>
                     <th>Telefon</th>
                     <th>E-mail</th>
+                    <th>Verificare</th>
                 </tr>
             </thead>
             <tbody>
                 <?php foreach ($randuri as $rand): ?>
-                    <tr>
+                    <tr class="<?php echo count($rand['erori']) > 0 ? 'table-danger' : ''; ?>">
                         <td><?php echo $rand['linia']; ?></td>
                         <td><?php echo htmlspecialchars($rand['denumire']); ?></td>
                         <td><?php echo htmlspecialchars($rand['oras']); ?></td>
                         <td><?php echo htmlspecialchars($rand['telefon']); ?></td>
                         <td><?php echo htmlspecialchars($rand['email']); ?></td>
+                        <td><?php echo count($rand['erori']) === 0 ? '<span class="text-success">bun</span>' : implode(', ', $rand['erori']); ?></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
         </table>
     <?php endif; ?>
+   
  
 <?php require BASE_PATH . '/app/Views/subsol.php'; ?>
