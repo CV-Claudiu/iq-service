@@ -88,6 +88,15 @@ if (count($randuri) > 0) {
             $valide++;
         }
     }
+
+    // Pasul 3.1 importul in trei bucati
+    $_SESSION['import_clienti'] = [];
+    foreach ($randuri as $rand) {
+        if (count($rand['erori']) === 0) {
+            $_SESSION['import_clienti'][] = $rand;
+        }
+    }
+    // Pasul 3.1
 }
 
 
@@ -111,7 +120,7 @@ $titlu = 'Import clienți';
             <button type="submit" name="actiune" value="verifica" class="btn btn-primary">Verifică fișierul</button>
         </div>
     </form>
-    
+
     // Pasul.2.2
      <?php if (count($randuri) > 0): ?>
         <h2 class="h5">Rânduri bune: <?php echo $valide; ?> din <?php echo count($randuri); ?></h2>
