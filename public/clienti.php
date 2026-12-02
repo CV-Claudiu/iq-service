@@ -58,7 +58,11 @@ $titlu = 'Clienți';
     <?php if (isset($_GET['dezactivat'])): ?>
         <div class="alert alert-warning">Clientul a fost dezactivat.</div>
     <?php endif; ?>
- 
+    
+    <?php if (isset($_GET['importati'])): ?>
+        <div class="alert alert-success">Au fost importați <?php echo (int) $_GET['importati']; ?> clienți.</div>
+    <?php endif; ?>
+
     <?php if (areRol(['administrator', 'operator'])): ?>
         <a href="client_adauga.php" class="btn btn-primary mb-3">+ Adaugă client</a>
         <a href="import_clienti.php" class="btn btn-outline-primary mb-3">Import CSV</a>
