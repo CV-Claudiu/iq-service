@@ -12,6 +12,36 @@ cereRol(['administrator', 'operator']);
 $coloane = ['denumire', 'oras', 'telefon', 'email'];
 $randuri = [];
 $eroare  = '';
+
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['actiune'] ?? '') === 'importa') {
+ 
+    $deImportat = $_SESSION['import_clienti'] ?? [];
+ 
+    if (count($deImportat) === 0) {
+        $eroare = 'Nu e nimic de importat. Verifică întâi fișierul.';
+    } else {
+        $pdo->beginTransaction();
+ 
+        $comanda = $pdo->prepare('INSERT INTO clienti (denumire, oras, telefon, email) VALUES (:denumire, :oras, :telefon, :email)');
+        foreach ($deImportat as $rand) {
+            $comanda->execute([
+                'denumire' => $rand['denumire'],
+                'oras'     => $rand['oras'],
+                'telefon'  => $rand['telefon'],
+                'email'    => $rand['email'],
+            ]);
+        }
+ 
+        $pdo->commit();
+ 
+        unset($_SESSION['import_clienti']);
+ 
+        header('Location: clienti.php?importati=' . count($deImportat));
+        exit;
+    }
+}
+
  
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['actiune'] ?? '') === 'verifica') {
  
@@ -89,7 +119,7 @@ if (count($randuri) > 0) {
         }
     }
 
-    // Pasul 3.1 importul in trei bucati
+    // Pasul 3.1 - pastram doarrandurile bune
     $_SESSION['import_clienti'] = [];
     foreach ($randuri as $rand) {
         if (count($rand['erori']) === 0) {
@@ -117,6 +147,7 @@ $titlu = 'Import clienți';
             <input type="file" name="fisier" accept=".csv" class="form-control">
         </div>
         <div class="col-auto">
+           
             <button type="submit" name="actiune" value="verifica" class="btn btn-primary">Verifică fișierul</button>
         </div>
     </form>
@@ -149,6 +180,14 @@ $titlu = 'Import clienți';
             </tbody>
         </table>
     <?php endif; ?>
+    <?php if (count($randuri) > 0 && $valide > 0): ?>
+        <form method="post">
+            <button type="submit" name="actiune" value="importa" class="btn btn-success">Importă cele <?php echo $valide; ?> rânduri bune</button>
+            <span class="text-muted ms-2">Rândurile roșii nu se importă.</span>
+        </form>
+    <?php endif; ?>
+
+
    
  
 <?php require BASE_PATH . '/app/Views/subsol.php'; ?>
