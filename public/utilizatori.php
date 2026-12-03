@@ -21,6 +21,8 @@ $titlu = 'Utilizatori';
     <?php endif; ?>
  
     <p><a href="utilizator_adauga.php" class="btn btn-success">Adaugă utilizator</a></p>
+
+    <p><a href="diagnostic.php" class="btn btn-outline-secondary">Diagnosticul aplicației</a></p>
  
     <table class="table table-striped">
         <thead class="table-dark">
