@@ -1,0 +1,152 @@
+<?php
+// IQ SERVICE - fișa clientului pentru tipărire și PDF (Ziua 26)
+// O pagină fără meniu, gândită pentru foaia A4: o tipărești sau o salvezi ca PDF din browser.
+ 
+ 
+define('BASE_PATH', dirname(__DIR__));
+ 
+require BASE_PATH . '/app/init.php';
+ 
+$id = (int) ($_GET['id'] ?? 0);
+ 
+$comanda = $pdo->prepare('SELECT * FROM clienti WHERE id = :id AND activ = 1');
+$comanda->execute(['id' => $id]);
+$client = $comanda->fetch();
+ 
+if (!$client) {
+    http_response_code(404);
+    echo 'Clientul nu există.';
+    exit;
+}
+ 
+$comanda = $pdo->prepare('SELECT echipamente.*, categorii.denumire AS categorie
+                          FROM echipamente
+                          JOIN categorii ON categorii.id = echipamente.categorie_id
+                          WHERE echipamente.client_id = :id
+                          ORDER BY echipamente.denumire');
+$comanda->execute(['id' => $id]);
+$echipamente = $comanda->fetchAll();
+ 
+$comanda = $pdo->prepare('SELECT * FROM contacte WHERE client_id = :id ORDER BY nume');
+$comanda->execute(['id' => $id]);
+$contacte = $comanda->fetchAll();
+ 
+$numeFisier = 'Fisa_client_' . $client['id'] . '_' . preg_replace('/[^A-Za-z0-9]+/', '_', $client['denumire']);
+?>
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title><?php echo htmlspecialchars($numeFisier); ?></title>
+    <style>
+        body { font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #000; margin: 0 auto; max-width: 800px; padding: 20px; }
+        .antet { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 16px; }
+        .firma { font-size: 22px; font-weight: bold; letter-spacing: 1px; }
+        h1 { font-size: 20px; margin: 0 0 12px; }
+        h2 { font-size: 15px; margin: 22px 0 8px; border-bottom: 1px solid #999; padding-bottom: 3px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #999; padding: 4px 6px; text-align: left; vertical-align: top; }
+        th { background: #eee; }
+        .gol { color: #666; font-style: italic; }
+        .subsol { margin-top: 30px; font-size: 11px; color: #555; border-top: 1px solid #999; padding-top: 6px; }
+        .butoane { margin-bottom: 20px; }
+        .butoane button, .butoane a { font-size: 14px; padding: 6px 14px; margin-right: 8px; }
+ 
+        @media print {
+            .butoane { display: none; }
+            body { max-width: none; padding: 0; }
+            th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+        @page { size: A4 portrait; margin: 15mm; }
+    </style>
+</head>
+<body>
+ 
+    <div class="butoane">
+        <button onclick="window.print()">Tipărește / Salvează ca PDF</button>
+        <button onclick="window.close()">Închide</button>
+    </div>
+ 
+    <div class="antet">
+        <div class="firma">IQ SERVICE</div>
+        <div>Fișa clientului nr. <?php echo $client['id']; ?><br>Generată la <?php echo date('d.m.Y H:i'); ?></div>
+    </div>
+ 
+    <h1><?php echo htmlspecialchars($client['denumire']); ?></h1>
+    <table>
+        <tr>
+            <th style="width: 25%;">Oraș</th>
+            <td><?php echo htmlspecialchars($client['oras']); ?></td>
+        </tr>
+        <tr>
+            <th>Telefon</th>
+            <td><?php echo htmlspecialchars($client['telefon'] ?? ''); ?></td>
+        </tr>
+        <tr>
+            <th>E-mail</th>
+            <td><?php echo htmlspecialchars($client['email'] ?? ''); ?></td>
+        </tr>
+        <tr>
+            <th>Client din</th>
+            <td><?php echo date('d.m.Y', strtotime($client['creat_la'])); ?></td>
+        </tr>
+    </table>
+ 
+    <h2>Echipamente (<?php echo count($echipamente); ?>)</h2>
+    <?php if (count($echipamente) === 0): ?>
+        <p class="gol">Clientul nu are echipamente înregistrate.</p>
+    <?php else: ?>
+        <table>
+            <thead>
+                <tr>
+                    <th>Echipament</th>
+                    <th>Categorie</th>
+                    <th>Serie</th>
+                    <th>Instalat la</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($echipamente as $echipament): ?>
+                    <tr>
+                        <td><?php echo htmlspecialchars($echipament['denumire']); ?></td>
+                        <td><?php echo htmlspecialchars($echipament['categorie']); ?></td>
+                        <td><?php echo htmlspecialchars($echipament['serie'] ?? ''); ?></td>
+                        <td><?php echo $echipament['data_instalare'] ? date('d.m.Y', strtotime($echipament['data_instalare'])) : '-'; ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    <?php endif; ?>
+ 
+    <h2>Persoane de contact (<?php echo count($contacte); ?>)</h2>
+    <?php if (count($contacte) === 0): ?>
+        <p class="gol">Clientul nu are persoane de contact.</p>
+    <?php else: ?>
+        <table>
+            <thead>
+                <tr>
+                    <th>Nume</th>
+                    <th>Funcție</th>
+                    <th>Telefon</th>
+                    <th>E-mail</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($contacte as $contact): ?>
+                    <tr>
+                        <td><?php echo htmlspecialchars($contact['nume']); ?></td>
+                        <td><?php echo htmlspecialchars($contact['functie'] ?? ''); ?></td>
+                        <td><?php echo htmlspecialchars($contact['telefon'] ?? ''); ?></td>
+                        <td><?php echo htmlspecialchars($contact['email'] ?? ''); ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    <?php endif; ?>
+ 
+    <div class="subsol">
+        Document generat din aplicația IQ SERVICE de <?php echo htmlspecialchars($_SESSION['utilizator']['nume']); ?>, la <?php echo date('d.m.Y H:i'); ?>.
+    </div>
+ 
+</body>
+</html>
