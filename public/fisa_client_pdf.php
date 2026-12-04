@@ -30,7 +30,35 @@ $echipamente = $comanda->fetchAll();
 $comanda = $pdo->prepare('SELECT * FROM contacte WHERE client_id = :id ORDER BY nume');
 $comanda->execute(['id' => $id]);
 $contacte = $comanda->fetchAll();
+
+$sql = 'SELECT solicitari.*, echipamente.denumire AS echipament, utilizatori.nume AS tehnician
+        FROM solicitari
+        LEFT JOIN echipamente ON echipamente.id = solicitari.echipament_id
+        LEFT JOIN utilizatori ON utilizatori.id = solicitari.agent_id
+        WHERE solicitari.client_id = :id';
+$parametri = ['id' => $id];
  
+if (areRol(['agent'])) {
+    $sql .= ' AND solicitari.agent_id = :eu';
+    $parametri['eu'] = $_SESSION['utilizator']['id'];
+}
+$sql .= ' ORDER BY solicitari.creat_la DESC';
+ 
+$comanda = $pdo->prepare($sql);
+$comanda->execute($parametri);
+$solicitari = $comanda->fetchAll();
+ 
+$comanda = $pdo->prepare('SELECT activitati.*, utilizatori.nume AS utilizator
+                          FROM activitati
+                          JOIN utilizatori ON utilizatori.id = activitati.utilizator_id
+                          WHERE activitati.client_id = :id
+                          ORDER BY activitati.data_activitate');
+$comanda->execute(['id' => $id]);
+$activitati = $comanda->fetchAll();
+ 
+$totalMinute = (int) array_sum(array_column($activitati, 'durata_minute'));
+
+
 $numeFisier = 'Fisa_client_' . $client['id'] . '_' . preg_replace('/[^A-Za-z0-9]+/', '_', $client['denumire']);
 ?>
 <!DOCTYPE html>
