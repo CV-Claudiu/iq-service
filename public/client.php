@@ -111,6 +111,8 @@ $titlu = $client['denumire'];
 
     <a href="activitate_adauga.php?client_id=<?php echo $client['id']; ?>" class="btn btn-outline-primary">Activitate nouă</a>
 
+    <a href="fisa_client_pdf.php?id=<?php echo $client['id']; ?>" target="_blank" class="btn btn-outline-dark">Fișa PDF</a>
+
     <h2 class="h4 mt-5">Echipamente (<?php echo count($echipamente); ?>)</h2>
 
     <?php if (areRol(['administrator', 'operator'])): ?>
