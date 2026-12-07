@@ -27,7 +27,44 @@ $resursa = $_GET['resursa'] ?? '';
 if ($resursa !== 'solicitari') {
     raspunde(400, ['eroare' => 'Resursă necunoscută. Folosește resursa=solicitari.']);
 }
+
+// Pasul 2 — O singură solicitare și erorile potrivite
+if (isset($_GET['id'])) {
+    $id = (int) $_GET['id'];
  
+    $comanda = $pdo->prepare('SELECT solicitari.id, solicitari.titlu, solicitari.descriere, clienti.denumire AS client,
+                                     echipamente.denumire AS echipament, solicitari.prioritate, solicitari.status,
+                                     solicitari.agent_id, utilizatori.nume AS tehnician, solicitari.creat_la
+                              FROM solicitari
+                              JOIN clienti ON clienti.id = solicitari.client_id
+                              LEFT JOIN echipamente ON echipamente.id = solicitari.echipament_id
+                              LEFT JOIN utilizatori ON utilizatori.id = solicitari.agent_id
+                              WHERE solicitari.id = :id AND clienti.activ = 1');
+    $comanda->execute(['id' => $id]);
+    $solicitare = $comanda->fetch();
+ 
+    if (!$solicitare) {
+        raspunde(404, ['eroare' => 'Solicitarea ' . $id . ' nu există.']);
+    }
+ 
+    if ($utilizator['rol'] === 'agent' && (int) $solicitare['agent_id'] !== (int) $utilizator['id']) {
+        raspunde(403, ['eroare' => 'Nu ai acces la această solicitare.']);
+    }
+ 
+    $comanda = $pdo->prepare('SELECT activitati.data_activitate, utilizatori.nume AS cine, activitati.tip,
+                                     activitati.durata_minute, activitati.descriere
+                              FROM activitati
+                              JOIN utilizatori ON utilizatori.id = activitati.utilizator_id
+                              WHERE activitati.solicitare_id = :id
+                              ORDER BY activitati.data_activitate');
+    $comanda->execute(['id' => $id]);
+ 
+    $solicitare['activitati'] = $comanda->fetchAll();
+ 
+    raspunde(200, $solicitare);
+}
+
+
 $sql = 'SELECT solicitari.id, solicitari.titlu, clienti.denumire AS client,
                solicitari.prioritate, solicitari.status, utilizatori.nume AS tehnician, solicitari.creat_la
         FROM solicitari
