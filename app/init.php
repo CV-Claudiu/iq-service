@@ -36,7 +36,7 @@ $pdo    = getConnection($config);
 // Paznicul: cine nu e în cont este trimis la pagina de intrare (Ziua 16)
 $paginaCurenta = basename($_SERVER['SCRIPT_NAME']);
  
-if (!isset($_SESSION['utilizator']) && $paginaCurenta !== 'login.php') {
+if (!isset($_SESSION['utilizator']) && !in_array($paginaCurenta, ['login.php', 'api.php'])) {
     header('Location: login.php');
     exit;
 }
