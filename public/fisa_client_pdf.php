@@ -80,6 +80,13 @@ $numeFisier = 'Fisa_client_' . $client['id'] . '_' . preg_replace('/[^A-Za-z0-9]
         .butoane { margin-bottom: 20px; }
         .butoane button, .butoane a { font-size: 14px; padding: 6px 14px; margin-right: 8px; }
  
+        tr { break-inside: avoid; }
+        h2 { break-after: avoid; }
+        .semnaturi { break-inside: avoid; display: flex; justify-content: space-between; margin-top: 40px; }
+        .semnatura { width: 40%; text-align: center; }
+        .semnatura .loc { height: 60px; border-bottom: 1px solid #000; margin-bottom: 4px; }
+
+
         @media print {
             .butoane { display: none; }
             body { max-width: none; padding: 0; }
@@ -231,6 +238,17 @@ $numeFisier = 'Fisa_client_' . $client['id'] . '_' . preg_replace('/[^A-Za-z0-9]
             </tbody>
         </table>
     <?php endif; ?>
+
+    <div class="semnaturi">
+        <div class="semnatura">
+            <div class="loc"></div>
+            Pentru IQ SERVICE<br><?php echo htmlspecialchars($_SESSION['utilizator']['nume']); ?>
+        </div>
+        <div class="semnatura">
+            <div class="loc"></div>
+            Pentru client<br><?php echo htmlspecialchars($client['denumire']); ?>
+        </div>
+    </div>
 
 
     <div class="subsol">
