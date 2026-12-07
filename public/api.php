@@ -18,6 +18,14 @@ function raspunde($cod, $date)
  
 $utilizator = $_SESSION['utilizator'] ?? null;
  
+$cheie = $_SERVER['HTTP_X_API_KEY'] ?? '';
+if ($utilizator === null && $cheie !== '') {
+    $comanda = $pdo->prepare('SELECT id, nume, rol FROM utilizatori WHERE api_cheie_hash = :amprenta AND activ = 1');
+    $comanda->execute(['amprenta' => hash('sha256', $cheie)]);
+    $utilizator = $comanda->fetch() ?: null;
+}
+
+ 
 if ($utilizator === null) {
     raspunde(401, ['eroare' => 'Nu ești autentificat.']);
 }
