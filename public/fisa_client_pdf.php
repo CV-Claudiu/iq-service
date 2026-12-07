@@ -172,6 +172,67 @@ $numeFisier = 'Fisa_client_' . $client['id'] . '_' . preg_replace('/[^A-Za-z0-9]
         </table>
     <?php endif; ?>
  
+        <h2>Solicitări (<?php echo count($solicitari); ?>)</h2>
+    <?php if (count($solicitari) === 0): ?>
+        <p class="gol">Nicio solicitare.</p>
+    <?php else: ?>
+        <table>
+            <thead>
+                <tr>
+                    <th>Nr.</th>
+                    <th>Data</th>
+                    <th>Titlu</th>
+                    <th>Echipament</th>
+                    <th>Prioritate</th>
+                    <th>Status</th>
+                    <th>Tehnician</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($solicitari as $solicitare): ?>
+                    <tr>
+                        <td><?php echo $solicitare['id']; ?></td>
+                        <td><?php echo date('d.m.Y', strtotime($solicitare['creat_la'])); ?></td>
+                        <td><?php echo htmlspecialchars($solicitare['titlu']); ?></td>
+                        <td><?php echo htmlspecialchars($solicitare['echipament'] ?? '-'); ?></td>
+                        <td><?php echo $prioritati[$solicitare['prioritate']]; ?></td>
+                        <td><?php echo $statusuri[$solicitare['status']]; ?></td>
+                        <td><?php echo htmlspecialchars($solicitare['tehnician'] ?? '-'); ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    <?php endif; ?>
+ 
+    <h2>Activități (<?php echo count($activitati); ?>), timp lucrat: <?php echo count($activitati) > 0 ? durata($totalMinute) : '-'; ?></h2>
+    <?php if (count($activitati) === 0): ?>
+        <p class="gol">Nicio activitate.</p>
+    <?php else: ?>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 15%;">Data</th>
+                    <th style="width: 15%;">Cine</th>
+                    <th style="width: 12%;">Tip</th>
+                    <th style="width: 10%;">Durata</th>
+                    <th>Ce s-a făcut</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($activitati as $activitate): ?>
+                    <tr>
+                        <td><?php echo date('d.m.Y H:i', strtotime($activitate['data_activitate'])); ?></td>
+                        <td><?php echo htmlspecialchars($activitate['utilizator']); ?></td>
+                        <td><?php echo $tipuriActivitate[$activitate['tip']]; ?></td>
+                        <td><?php echo durata($activitate['durata_minute']); ?></td>
+                        <td><?php echo nl2br(htmlspecialchars($activitate['descriere'])); ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    <?php endif; ?>
+
+
     <div class="subsol">
         Document generat din aplicația IQ SERVICE de <?php echo htmlspecialchars($_SESSION['utilizator']['nume']); ?>, la <?php echo date('d.m.Y H:i'); ?>.
     </div>
