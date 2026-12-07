@@ -39,6 +39,9 @@ $titlu = isset($titlu) ? $titlu . ' - IQ SERVICE' : 'IQ SERVICE';
          <div class="navbar-nav ms-auto">
             <?php if (isset($_SESSION['utilizator'])): ?>
                 <span class="navbar-text me-3"><?php echo htmlspecialchars($_SESSION['utilizator']['nume']); ?> (<?php echo $_SESSION['utilizator']['rol']; ?>)</span>
+                
+                <a class="nav-link" href="cheie_api.php">Cheia API</a>
+                
                 <a class="nav-link" href="logout.php">Ieșire</a>
             <?php else: ?>
                 <a class="nav-link" href="login.php">Intră în cont</a>
