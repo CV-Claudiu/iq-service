@@ -54,7 +54,7 @@ $titlu = 'Diagnostic';
 ?>
 <?php require BASE_PATH . '/app/Views/antet.php'; ?>
  
-    <h1>Diagnosticul aplicației</h1>
+    <h1>Diagnosticul aplicației <small class="text-muted fs-6">versiunea <?php echo APP_VERSIUNE; ?></small></h1>
 
     <p><a href="backup.php" class="btn btn-outline-primary">Descarcă backup-ul bazei de date (.sql)</a></p>
 
