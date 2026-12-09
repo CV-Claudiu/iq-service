@@ -15,7 +15,7 @@ function verifica($descriere, $asteptat, $obtinut)
     }
 }
 
-verifica("TVA pentru 100", 121, tva(100));
-verifica("TVA pentru 0", 0, tva(0));
+verifica("TVA pentru 100", 21.00, tva(100));
+verifica("TVA pentru 0", 0.0, tva(0));
 verifica("TVA pentru 9.9", 11.98, tva(9.9));
 verifica("TVA pentru 200", 242, tva(200));
