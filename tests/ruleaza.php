@@ -11,4 +11,6 @@ echo 'IQ SERVICE - teste automate' . PHP_EOL;
  
 require __DIR__ . '/test_functii.php';
  
+require __DIR__ . '/test_api.php';
+
 rezumat();
