@@ -25,7 +25,7 @@ function eroareNeprevazuta($e)
  
 set_exception_handler('eroareNeprevazuta');
 
-
+define('APP_VERSIUNE', '1.0.0');
 require BASE_PATH . '/config/env.php';
 require BASE_PATH . '/config/database.php';
 require BASE_PATH . '/app/liste.php';
