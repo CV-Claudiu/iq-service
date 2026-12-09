@@ -53,3 +53,11 @@ function durata($minute)
     }
     return $ore . ' h ' . $rest . ' min';
 }
+
+function durataValida($text)
+{
+    if ($text === '') {
+        return true;
+    }
+    return ctype_digit($text) && (int) $text >= 1 && (int) $text <= 1440;
+}
