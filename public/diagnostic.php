@@ -56,6 +56,8 @@ $titlu = 'Diagnostic';
  
     <h1>Diagnosticul aplicației</h1>
 
+    <p><a href="backup.php" class="btn btn-outline-primary">Descarcă backup-ul bazei de date (.sql)</a></p>
+
         <?php if ($probleme === 0): ?>
         <div class="alert alert-success">Totul e în regulă: <?php echo count($verificari); ?> verificări fără probleme.</div>
     <?php else: ?>
