@@ -53,8 +53,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (strtotime($dataActivitate) === false) {
         $erori[] = 'Data și ora nu sunt corecte.';
     }
-    if ($durataText !== '' && (!ctype_digit($durataText) || (int) $durataText === 0)) {
-        $erori[] = 'Durata se scrie în minute, ca număr întreg (de exemplu 45).';
+    if (!durataValida($durataText)) {
+        $erori[] = 'Durata se scrie în minute, între 1 și 1440 (24 de ore).';
     }
     if ($descriere === '') {
         $erori[] = 'Scrie pe scurt ce s-a făcut.';
