@@ -4,7 +4,7 @@
 </div>
  
 <footer class="container text-muted small border-top mt-5 py-3">
-    IQ SERVICE &copy; <?php echo date('Y'); ?> - aplicație CRM educațională
+        IQ SERVICE &copy; <?php echo date('Y'); ?> - aplicație CRM educațională - versiunea <?php echo APP_VERSIUNE; ?>
 </footer>
  
 </body>
