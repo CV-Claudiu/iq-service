@@ -55,8 +55,8 @@ $titlu = 'Diagnostic';
 <?php require BASE_PATH . '/app/Views/antet.php'; ?>
  
     <h1>Diagnosticul aplicației</h1>
- 
-    <?php if ($probleme === 0): ?>
+
+        <?php if ($probleme === 0): ?>
         <div class="alert alert-success">Totul e în regulă: <?php echo count($verificari); ?> verificări fără probleme.</div>
     <?php else: ?>
         <div class="alert alert-warning">Probleme găsite: <?php echo $probleme; ?>. Vezi coloana „Ce faci”.</div>
