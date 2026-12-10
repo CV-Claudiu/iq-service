@@ -45,7 +45,15 @@ foreach ($tabele as $tabel => $script) {
  
 $areActiv = in_array('clienti', $existente) && $pdo->query("SHOW COLUMNS FROM clienti LIKE 'activ'")->fetch() !== false;
 $verificari[] = ['Coloana clienti.activ', $areActiv, 'Rulează în phpMyAdmin scriptul database\03_clienti_activ.sql.'];
+
+$areCheie = in_array('utilizatori', $existente) && $pdo->query("SHOW COLUMNS FROM utilizatori LIKE 'api_cheie_hash'")->fetch() !== false;
+$verificari[] = ['Coloana utilizatori.api_cheie_hash', $areCheie, 'Rulează în phpMyAdmin scriptul database\13_api_cheie.sql.'];
  
+$mediu = $config['APP_ENV'] ?? '?';
+$debug = $config['APP_DEBUG'] ?? '?';
+$verificari[] = ['Mediul: ' . $mediu . ', APP_DEBUG=' . $debug, !($mediu === 'productie' && $debug === 'true'), 'Pe server pune APP_DEBUG=false în .env: altfel oricine vede detaliile tehnice ale erorilor.'];
+
+
 $probleme = count(array_filter($verificari, function ($v) {
     return !$v[1];
 }));
